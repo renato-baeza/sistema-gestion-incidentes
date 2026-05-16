@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mesa de Ayuda TI — Sistema de Gestión de Incidentes</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2128;
+    --surface3: #21262d;
+    --border: #30363d;
+    --border-neon: #58a6ff;
+    --accent: #58a6ff;
+    --accent2: #79c0ff;
+    --accent-neon: #58a6ff;
+    --green: #3fb950;
+    --green-neon: #39d353;
+    --yellow: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #484f58;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 0 var(--border), 0 4px 20px rgba(0,0,0,0.4);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--accent2);
+    letter-spacing: -0.5px;
+  }
+
+  .logo-icon {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--accent), #1f6feb);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    box-shadow: 0 0 10px rgba(88,166,255,0.3);
+  }
+
+  .header-stats { display: flex; gap: 24px; }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text2);
+  }
+
+  .stat-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* LAYOUT */
+  .main {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    overflow-y: auto;
+  }
+
+  .sidebar-section { margin-bottom: 28px; }
+
+  .sidebar-label {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text3);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-left: 8px;
+  }
+
+  .filter-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text2);
+    font-family: var(--sans);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    text-align: left;
+  }
+
+  .filter-btn:hover {
+    background: var(--surface2);
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  .filter-btn.active {
+    background: rgba(88,166,255,0.08);
+    color: var(--accent2);
+    border-color: rgba(88,166,255,0.3);
+    box-shadow: 0 0 8px rgba(88,166,255,0.1);
+  }
+
+  .filter-count {
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    color: var(--text3);
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 1px 6px;
+    border-radius: 10px;
+  }
+
+  .filter-btn.active .filter-count {
+    background: rgba(88,166,255,0.15);
+    border-color: rgba(88,166,255,0.4);
+    color: var(--accent2);
+  }
+
+  /* FORM */
+  .new-ticket-form {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent-neon);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 0 15px rgba(88,166,255,0.05), inset 0 1px 0 rgba(88,166,255,0.05);
+  }
+
+  .form-title {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    opacity: 0.8;
+  }
+
+  .form-field { margin-bottom: 10px; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    display: block;
+  }
+
+  .form-input:focus {
+    border-color: var(--accent-neon);
+    box-shadow: 0 0 0 3px rgba(88,166,255,0.15), 0 0 12px rgba(88,166,255,0.1);
+  }
+
+  .form-input::placeholder { color: var(--text3); }
+
+  select.form-input {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2358a6ff'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-color: var(--surface);
+    padding-right: 28px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 9px;
+    background: linear-gradient(135deg, #1f6feb, #388bfd);
+    border: 1px solid rgba(88,166,255,0.4);
+    border-radius: 8px;
+    color: white;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 0 12px rgba(88,166,255,0.2);
+    letter-spacing: 0.2px;
+  }
+
+  .submit-btn:hover {
+    background: linear-gradient(135deg, #388bfd, #58a6ff);
+    box-shadow: 0 0 20px rgba(88,166,255,0.35);
+    transform: translateY(-1px);
+  }
+
+  .submit-btn:active { transform: scale(0.98); }
+
+  /* CONTENT */
+  .content { padding: 28px 32px; overflow-y: auto; }
+
+  .content-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .content-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .ticket-count { font-size: 12px; font-family: var(--mono); color: var(--text3); }
+
+  /* TICKETS */
+  .tickets-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .ticket-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto auto;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.2s;
+    animation: slideIn 0.25s ease;
+    position: relative;
+  }
+
+  .ticket-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 20%; bottom: 20%;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--border);
+    transition: all 0.2s;
+  }
+
+  .ticket-card[data-prioridad="alta"]::before { background: var(--red); box-shadow: 0 0 6px rgba(248,81,73,0.5); }
+  .ticket-card[data-prioridad="media"]::before { background: var(--yellow); box-shadow: 0 0 6px rgba(210,153,34,0.5); }
+  .ticket-card[data-prioridad="baja"]::before { background: var(--green-neon); box-shadow: 0 0 6px rgba(57,211,83,0.4); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .ticket-card:hover {
+    border-color: rgba(88,166,255,0.4);
+    background: var(--surface2);
+    transform: translateX(2px);
+    box-shadow: 0 0 15px rgba(88,166,255,0.08);
+  }
+
+  .ticket-id { font-family: var(--mono); font-size: 11px; color: var(--text3); min-width: 60px; }
+
+  .ticket-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+
+  .ticket-meta { display: flex; gap: 12px; align-items: center; }
+
+  .ticket-category {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text3);
+    background: var(--surface3);
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .ticket-date { font-size: 11px; color: var(--text3); }
+
+  /* BADGES */
+  .badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: var(--mono);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .badge-alta { background: rgba(248,81,73,0.1); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+  .badge-media { background: rgba(210,153,34,0.1); color: var(--yellow); border: 1px solid rgba(210,153,34,0.3); }
+  .badge-baja { background: rgba(63,185,80,0.1); color: var(--green); border: 1px solid rgba(63,185,80,0.3); }
+
+  .status-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: var(--mono);
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .status-abierto { background: rgba(88,166,255,0.1); color: var(--accent2); border: 1px solid rgba(88,166,255,0.3); }
+  .status-abierto:hover { background: rgba(88,166,255,0.2); box-shadow: 0 0 8px rgba(88,166,255,0.2); }
+  .status-en-proceso { background: rgba(188,140,255,0.1); color: var(--purple); border: 1px solid rgba(188,140,255,0.3); }
+  .status-en-proceso:hover { background: rgba(188,140,255,0.2); box-shadow: 0 0 8px rgba(188,140,255,0.2); }
+  .status-cerrado { background: rgba(72,79,88,0.2); color: var(--text3); border: 1px solid var(--border); }
+  .status-cerrado:hover { background: rgba(72,79,88,0.35); }
+
+  .delete-btn {
+    background: transparent;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.15s;
+    opacity: 0;
+  }
+
+  .ticket-card:hover .delete-btn { opacity: 1; }
+  .delete-btn:hover { background: rgba(248,81,73,0.15); color: var(--red); box-shadow: 0 0 6px rgba(248,81,73,0.2); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+    color: var(--text3);
+    gap: 12px;
+  }
+
+  .empty-icon { font-size: 40px; opacity: 0.4; }
+  .empty-text { font-size: 14px; font-family: var(--mono); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  /* GATITOS */
+  .gatito {
+    position: fixed;
+    bottom: -80px;
+    font-size: 32px;
+    z-index: 999;
+    pointer-events: none;
+    animation: gatoSubir 4s ease-in-out forwards;
+    filter: drop-shadow(0 0 8px rgba(88,166,255,0.6));
+  }
+
+  @keyframes gatoSubir {
+    0%   { bottom: -80px; opacity: 0; }
+    10%  { opacity: 1; }
+    40%  { bottom: 60px; }
+    60%  { bottom: 50px; }
+    80%  { bottom: 60px; opacity: 1; }
+    100% { bottom: -80px; opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🎫</div>
+    Mesa de Ayuda TI
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill"><div class="stat-dot" style="background:var(--accent)"></div><span id="count-abierto">0</span> abiertos</div>
+    <div class="stat-pill"><div class="stat-dot" style="background:var(--purple)"></div><span id="count-proceso">0</span> en proceso</div>
+    <div class="stat-pill"><div class="stat-dot" style="background:var(--text3)"></div><span id="count-cerrado">0</span> cerrados</div>
+  </div>
+</header>
+
+<div class="main">
+  <aside class="sidebar">
+
+    <div class="new-ticket-form">
+      <div class="form-title">+ Registrar Incidente</div>
+      <div class="form-field">
+        <input type="text" class="form-input" id="input-titulo" placeholder="Título del incidente..." maxlength="80">
+      </div>
+      <div class="form-row">
+        <select class="form-input" id="input-categoria">
+          <option value="Hardware">Hardware</option>
+          <option value="Software">Software</option>
+          <option value="Red">Red / Conectividad</option>
+          <option value="Acceso">Acceso / Permisos</option>
+          <option value="Otro">Otro</option>
+        </select>
+        <select class="form-input" id="input-prioridad">
+          <option value="alta">Alta</option>
+          <option value="media" selected>Media</option>
+          <option value="baja">Baja</option>
+        </select>
+      </div>
+      <button class="submit-btn" onclick="crearTicket()">+ Crear Ticket</button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Filtrar por estado</div>
+      <button class="filter-btn active" onclick="filtrar('todos', this)"><span>Todos</span><span class="filter-count" id="fc-todos">0</span></button>
+      <button class="filter-btn" onclick="filtrar('abierto', this)"><span>Abiertos</span><span class="filter-count" id="fc-abierto">0</span></button>
+      <button class="filter-btn" onclick="filtrar('en-proceso', this)"><span>En Proceso</span><span class="filter-count" id="fc-en-proceso">0</span></button>
+      <button class="filter-btn" onclick="filtrar('cerrado', this)"><span>Cerrados</span><span class="filter-count" id="fc-cerrado">0</span></button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Filtrar por prioridad</div>
+      <button class="filter-btn" onclick="filtrarPrioridad('alta', this)"><span>Alta</span><span class="filter-count" id="fp-alta">0</span></button>
+      <button class="filter-btn" onclick="filtrarPrioridad('media', this)"><span>Media</span><span class="filter-count" id="fp-media">0</span></button>
+      <button class="filter-btn" onclick="filtrarPrioridad('baja', this)"><span>Baja</span><span class="filter-count" id="fp-baja">0</span></button>
+    </div>
+
+  </aside>
+
+  <main class="content">
+    <div class="content-header">
+      <div class="content-title">Incidentes</div>
+      <div class="ticket-count" id="label-filtro">Mostrando todos</div>
+    </div>
+    <div class="tickets-list" id="lista-tickets">
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <div class="empty-text">No hay tickets aún. Crea uno.</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+let tickets = [];
+let contador = 1;
+let filtroActual = 'todos';
+let filtroPrioridad = null;
+
+const ESTADOS = ['abierto', 'en-proceso', 'cerrado'];
+const ESTADO_LABELS = { 'abierto': 'Abierto', 'en-proceso': 'En Proceso', 'cerrado': 'Cerrado' };
+const GATOS = ['🐱', '😺', '😸', '🐈', '😻', '🐾'];
+
+function spawnGatito() {
+  const gato = document.createElement('div');
+  gato.classList.add('gatito');
+  gato.textContent = GATOS[Math.floor(Math.random() * GATOS.length)];
+  gato.style.left = (10 + Math.random() * 80) + 'vw';
+  document.body.appendChild(gato);
+  setTimeout(() => gato.remove(), 4200);
+}
+
+// Gatito cada 20-40 segundos
+function scheduleGatito() {
+  const delay = 20000 + Math.random() * 20000;
+  setTimeout(() => {
+    spawnGatito();
+    scheduleGatito();
+  }, delay);
+}
+scheduleGatito();
+
+function crearTicket() {
+  const titulo = document.getElementById('input-titulo').value.trim();
+  if (!titulo) {
+    document.getElementById('input-titulo').focus();
+    document.getElementById('input-titulo').style.borderColor = 'var(--red)';
+    document.getElementById('input-titulo').style.boxShadow = '0 0 0 3px rgba(248,81,73,0.15)';
+    setTimeout(() => {
+      document.getElementById('input-titulo').style.borderColor = '';
+      document.getElementById('input-titulo').style.boxShadow = '';
+    }, 1000);
+    return;
+  }
+  const ticket = {
+    id: 'TKT-' + String(contador++).padStart(3, '0'),
+    titulo,
+    categoria: document.getElementById('input-categoria').value,
+    prioridad: document.getElementById('input-prioridad').value,
+    estado: 'abierto',
+    fecha: new Date().toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' })
+  };
+  tickets.unshift(ticket);
+  document.getElementById('input-titulo').value = '';
+  renderizar();
+}
+
+function cambiarEstado(id) {
+  const t = tickets.find(t => t.id === id);
+  if (!t) return;
+  const idx = ESTADOS.indexOf(t.estado);
+  t.estado = ESTADOS[(idx + 1) % ESTADOS.length];
+  renderizar();
+}
+
+function eliminar(id) {
+  tickets = tickets.filter(t => t.id !== id);
+  renderizar();
+}
+
+function filtrar(estado, btn) {
+  filtroActual = estado;
+  filtroPrioridad = null;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderizar();
+}
+
+function filtrarPrioridad(prioridad, btn) {
+  if (filtroPrioridad === prioridad) {
+    filtroPrioridad = null;
+    btn.classList.remove('active');
+  } else {
+    filtroPrioridad = prioridad;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filtroActual = 'todos';
+  }
+  renderizar();
+}
+
+function renderizar() {
+  let visibles = tickets.filter(t => {
+    const matchEstado = filtroActual === 'todos' || t.estado === filtroActual;
+    const matchPrioridad = !filtroPrioridad || t.prioridad === filtroPrioridad;
+    return matchEstado && matchPrioridad;
+  });
+
+  ['abierto', 'en-proceso', 'cerrado'].forEach(e => {
+    const n = tickets.filter(t => t.estado === e).length;
+    const el = document.getElementById('fc-' + e);
+    if (el) el.textContent = n;
+  });
+  document.getElementById('fc-todos').textContent = tickets.length;
+  document.getElementById('count-abierto').textContent = tickets.filter(t => t.estado === 'abierto').length;
+  document.getElementById('count-proceso').textContent = tickets.filter(t => t.estado === 'en-proceso').length;
+  document.getElementById('count-cerrado').textContent = tickets.filter(t => t.estado === 'cerrado').length;
+  ['alta','media','baja'].forEach(p => {
+    const el = document.getElementById('fp-' + p);
+    if (el) el.textContent = tickets.filter(t => t.prioridad === p).length;
+  });
+
+  const lista = document.getElementById('lista-tickets');
+  const label = document.getElementById('label-filtro');
+
+  label.textContent = visibles.length === tickets.length
+    ? `Mostrando todos (${tickets.length})`
+    : `Mostrando ${visibles.length} de ${tickets.length}`;
+
+  if (visibles.length === 0) {
+    lista.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">${tickets.length === 0 ? 'No hay tickets aún. Crea uno.' : 'Sin resultados para este filtro.'}</div></div>`;
+    return;
+  }
+
+  lista.innerHTML = visibles.map(t => `
+    <div class="ticket-card" data-prioridad="${t.prioridad}">
+      <div class="ticket-id">${t.id}</div>
+      <div class="ticket-body">
+        <div class="ticket-title">${t.titulo}</div>
+        <div class="ticket-meta">
+          <span class="ticket-category">${t.categoria}</span>
+          <span class="ticket-date">${t.fecha}</span>
+        </div>
+      </div>
+      <span class="badge badge-${t.prioridad}">${t.prioridad.toUpperCase()}</span>
+      <button class="status-badge status-${t.estado}" onclick="cambiarEstado('${t.id}')" title="Click para cambiar estado">
+        ${ESTADO_LABELS[t.estado]}
+      </button>
+      <button class="delete-btn" onclick="eliminar('${t.id}')" title="Eliminar">✕</button>
+    </div>
+  `).join('');
+}
+
+[
+  { titulo: 'Computador no enciende en sala B2', cat: 'Hardware', pri: 'alta', est: 'abierto' },
+  { titulo: 'Usuario sin acceso a sistema SAP', cat: 'Acceso', pri: 'alta', est: 'en-proceso' },
+  { titulo: 'Impresora no responde en piso 3', cat: 'Hardware', pri: 'media', est: 'abierto' },
+  { titulo: 'Actualización de software pendiente', cat: 'Software', pri: 'baja', est: 'cerrado' },
+].forEach(e => {
+  tickets.push({
+    id: 'TKT-' + String(contador++).padStart(3, '0'),
+    titulo: e.titulo,
+    categoria: e.cat,
+    prioridad: e.pri,
+    estado: e.est,
+    fecha: new Date().toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' })
+  });
+});
+
+renderizar();
+</script>
+</body>
+</html>
